@@ -45,9 +45,10 @@ public final class MinimapHud {
 				return;
 			}
 
-			int size = config.miniSize;
+			int[] layout = MinimapMath.hudLayout(graphics.guiWidth(), graphics.guiHeight(), config.miniSize, MARGIN);
+			int size = layout[0];
 			int right = graphics.guiWidth() - MARGIN;
-			int bottom = graphics.guiHeight() - MARGIN;
+			int bottom = layout[1];
 			int x = right - size;
 			int y = bottom - size;
 
@@ -80,16 +81,17 @@ public final class MinimapHud {
 			}
 			drawPlayerArrow(graphics, x, y, size, yaw, center);
 			drawMarkers(graphics, x, y, size, yaw, center);
+			// Text lines stacked above the map, so they never cover it.
+			int lineY = y - client.font.lineHeight - 1;
 			if (config.showCoordinates) {
-				drawCoordinates(graphics, client, x, y, center);
+				Component coordinates = Component.translatable("minimap.hud.coordinates",
+						(int) Math.floor(center.x), (int) Math.floor(center.z), config.miniRadius);
+				drawLabel(graphics, client, coordinates, x, size, lineY, TEXT_COLOR);
+				lineY -= client.font.lineHeight + 2;
 			}
 			if (MinimapClient.isCaveView()) {
 				Component cave = Component.translatable("minimap.hud.cave", (int) Math.floor(center.y));
-				int caveWidth = client.font.width(cave);
-				int caveX = x + (size - caveWidth) / 2;
-				int caveY = bottom - client.font.lineHeight - 2;
-				graphics.fill(caveX - 2, caveY - 1, caveX + caveWidth + 2, caveY + client.font.lineHeight, BACKGROUND);
-				graphics.text(client.font, cave, caveX, caveY, CAVE_COLOR, true);
+				drawLabel(graphics, client, cave, x, size, lineY, CAVE_COLOR);
 			}
 		});
 	}
@@ -202,14 +204,14 @@ public final class MinimapHud {
 		double cos = Math.cos(radians);
 
 		if (config.showRespawn && MinimapClient.markers().respawn() != null) {
-			int[] screen = worldToScreen(center, MinimapClient.markers().respawn(), scale, rotate, sin, cos);
+			int[] screen = worldToScreen(center, MinimapClient.markers().respawn(), scale, rotate, sin, cos, half);
 			if (screen != null) {
 				diamond(graphics, x + half + screen[0], y + half + screen[1], RESPAWN_COLOR);
 			}
 		}
 		if (config.showPlayers) {
 			for (Marker marker : MinimapClient.markers().players()) {
-				int[] screen = worldToScreen(center, marker.pos(), scale, rotate, sin, cos);
+				int[] screen = worldToScreen(center, marker.pos(), scale, rotate, sin, cos, half);
 				if (screen != null) {
 					diamond(graphics, x + half + screen[0], y + half + screen[1], OTHER_PLAYER_COLOR);
 				}
@@ -218,12 +220,12 @@ public final class MinimapHud {
 	}
 
 	/** Pixel offset from the minimap centre, or {@code null} when outside the map. */
-	private static int[] worldToScreen(Vec3 center, Vec3 target, double scale, boolean rotate, double sin, double cos) {
+	private static int[] worldToScreen(Vec3 center, Vec3 target, double scale, boolean rotate, double sin, double cos, int half) {
 		double[] screen = MinimapMath.screenOffset(target.x - center.x, target.z - center.z,
 				Math.toDegrees(Math.atan2(sin, cos)), rotate);
 		int px = (int) Math.round(screen[0] / scale);
 		int py = (int) Math.round(screen[1] / scale);
-		if (Math.abs(px) > MinimapClient.config().miniSize / 2 || Math.abs(py) > MinimapClient.config().miniSize / 2) {
+		if (Math.abs(px) > half || Math.abs(py) > half) {
 			return null;
 		}
 		return new int[] {px, py};
@@ -240,13 +242,12 @@ public final class MinimapHud {
 		graphics.fill(x + 1, y, x + 2, y + 1, color);
 	}
 
-	private static void drawCoordinates(GuiGraphicsExtractor graphics, Minecraft client, int x, int y, Vec3 center) {
-		Component text = Component.translatable("minimap.hud.coordinates",
-				(int) Math.floor(center.x), (int) Math.floor(center.z), MinimapClient.config().miniRadius);
+	/** A line of text centred over the map, kept inside the screen when wider than the map. */
+	private static void drawLabel(GuiGraphicsExtractor graphics, Minecraft client, Component text, int x, int size,
+			int textY, int color) {
 		int width = client.font.width(text);
-		int textX = x + (MinimapClient.config().miniSize - width) / 2;
-		int textY = y - client.font.lineHeight - 1;
+		int textX = Math.min(x + (size - width) / 2, graphics.guiWidth() - MARGIN - width - 2);
 		graphics.fill(textX - 2, textY - 1, textX + width + 2, textY + client.font.lineHeight, BACKGROUND);
-		graphics.text(client.font, text, textX, textY, TEXT_COLOR, true);
+		graphics.text(client.font, text, textX, textY, color, true);
 	}
 }

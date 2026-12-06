@@ -105,6 +105,39 @@ public final class MinimapMath {
 		return clamp(blocksPerPixel, min, max);
 	}
 
+	/** Largest share of the shorter screen side the corner minimap may take. */
+	public static final double HUD_MAX_SCREEN_SHARE = 0.25;
+	/** Smallest corner minimap, in GUI pixels. */
+	public static final int HUD_MIN_SIZE = 32;
+	/** Half the width of the vanilla hotbar plus a small gap. */
+	public static final int HOTBAR_HALF_WIDTH = 95;
+	/** Height of the hotbar plus the health, food, armour and XP rows above it. */
+	public static final int HOTBAR_STACK_HEIGHT = 52;
+
+	/**
+	 * Size and bottom edge of the corner minimap, in GUI pixels, so it fits any window and GUI
+	 * scale: at most the configured size and {@link #HUD_MAX_SCREEN_SHARE} of the shorter side,
+	 * beside the hotbar when there is room, otherwise lifted above it.
+	 *
+	 * @return {@code {size, bottom}}
+	 */
+	public static int[] hudLayout(int guiWidth, int guiHeight, int configuredSize, int margin) {
+		int byScreen = (int) Math.floor(Math.min(guiWidth, guiHeight) * HUD_MAX_SCREEN_SHARE);
+		int size = Math.max(HUD_MIN_SIZE, Math.min(configuredSize, byScreen));
+		int besideHotbar = guiWidth - margin - (guiWidth / 2 + HOTBAR_HALF_WIDTH);
+		int bottom = guiHeight - margin;
+		if (besideHotbar < size) {
+			if (besideHotbar >= HUD_MIN_SIZE * 3 / 2) {
+				size = besideHotbar;
+			} else {
+				bottom = guiHeight - HOTBAR_STACK_HEIGHT - margin;
+				// Keep room for the coordinates line above the map.
+				size = Math.max(HUD_MIN_SIZE, Math.min(size, bottom - 14));
+			}
+		}
+		return new int[] {size, bottom};
+	}
+
 	/** Formats a coordinate for the HUD. */
 	public static String coordinate(int value) {
 		return Integer.toString(value);

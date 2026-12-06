@@ -21,7 +21,7 @@ Mod Fabric (client-side) para Minecraft Java **26.3** que mostra um minimapa de 
 | Opção | Padrão |
 |---|---|
 | Raio do minimapa (8–128 blocos) | 32 |
-| Tamanho do minimapa (48–256 px) | 128 |
+| Tamanho máximo do minimapa (48–256 px da interface; encolhe para caber em 1/4 da tela e ao lado da hotbar) | 128 |
 | Girar com a câmera | ligado |
 | Forma | quadrado |
 | Raio inicial do mapa expandido (zoom ao abrir, 32–256 blocos) | 128 |

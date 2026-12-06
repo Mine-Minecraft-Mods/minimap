@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-06
+
+### Corrigido
+- Com escala de interface alta (por exemplo `guiScale:4`) o minimapa ocupava quase metade da tela. Agora o tamanho configurado é um máximo: o minimapa encolhe para no máximo 1/4 do lado menor da tela, diminui para caber ao lado da hotbar e, em janelas muito estreitas, sobe para cima dela.
+- O texto das coordenadas não sai mais da tela quando é mais largo que o minimapa.
+- O aviso `Caverna · Y` fica acima do minimapa, junto das coordenadas, em vez de cobrir a bússola.
+
+### Adicionado
+- `-PwindowSize=1920x1080` no `runClient` abre o jogo de teste nesse tamanho.
+
 ## [0.3.0] - 2026-12-06
 
 ### Adicionado
@@ -48,6 +58,7 @@ Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](
 - Tela de configuração (raio, tamanho, rotação, forma, raio do mapa, marcadores, multiplayer), integração opcional com Mod Menu e persistência em `config/minimap.json`.
 - Traduções `pt_br` e `en_us`.
 
+[0.3.1]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.1

@@ -118,4 +118,33 @@ class MinimapMathTest {
 		assertEquals(0.35f, MinimapMath.caveShade(0, 64), 1e-6);
 		assertEquals(1.15f, MinimapMath.caveShade(100, 64), 1e-6);
 	}
+
+	@Test
+	void hudKeepsConfiguredSizeWhenThereIsRoom() {
+		// 1920x1080 at GUI scale 2.
+		int[] layout = MinimapMath.hudLayout(960, 540, 128, 4);
+		assertEquals(128, layout[0]);
+		assertEquals(536, layout[1]);
+	}
+
+	@Test
+	void hudShrinksAtLargeGuiScale() {
+		// 1920x1080 at GUI scale 4: at most 25% of 270.
+		int[] layout = MinimapMath.hudLayout(480, 270, 128, 4);
+		assertEquals(67, layout[0]);
+		assertEquals(266, layout[1]);
+	}
+
+	@Test
+	void hudFitsBesideOrAboveTheHotbar() {
+		// Narrow window: shrinks to the free space beside the hotbar (340 - 4 - 170 - 95).
+		int[] beside = MinimapMath.hudLayout(340, 300, 128, 4);
+		assertEquals(71, beside[0]);
+		assertEquals(296, beside[1]);
+		// Too narrow for that: moves above the hotbar and the status rows.
+		int[] above = MinimapMath.hudLayout(260, 240, 128, 4);
+		assertEquals(240 - MinimapMath.HOTBAR_STACK_HEIGHT - 4, above[1]);
+		assertEquals(60, above[0]);
+		assertTrue(above[0] >= MinimapMath.HUD_MIN_SIZE);
+	}
 }

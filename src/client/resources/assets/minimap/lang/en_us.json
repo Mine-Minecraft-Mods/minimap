@@ -28,7 +28,7 @@
 	"minimap.config.mini_radius": "Minimap radius: %s blocks",
 	"minimap.config.mini_radius.tooltip": "Distance, in blocks, from the player to each edge of the minimap (8 to 128).",
 	"minimap.config.mini_size": "Minimap size: %s px",
-	"minimap.config.mini_size.tooltip": "Side of the minimap on screen, in pixels (48 to 256).",
+	"minimap.config.mini_size.tooltip": "Largest side of the minimap on screen, in GUI pixels (48 to 256). It shrinks so it never takes more than 1/4 of the screen or covers the hotbar.",
 	"minimap.config.rotate": "Rotate with camera",
 	"minimap.config.rotate.tooltip": "On, the minimap rotates with the camera and the player always looks up. Off, north is always up.",
 	"minimap.config.shape": "Shape",

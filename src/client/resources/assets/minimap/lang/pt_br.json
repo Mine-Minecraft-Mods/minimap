@@ -28,7 +28,7 @@
 	"minimap.config.mini_radius": "Raio do minimapa: %s blocos",
 	"minimap.config.mini_radius.tooltip": "Distância, em blocos, do jogador até cada borda do minimapa (8 a 128).",
 	"minimap.config.mini_size": "Tamanho do minimapa: %s px",
-	"minimap.config.mini_size.tooltip": "Lado do minimapa na tela, em pixels (48 a 256).",
+	"minimap.config.mini_size.tooltip": "Lado máximo do minimapa na tela, em pixels da interface (48 a 256). Ele encolhe para não passar de 1/4 da tela nem cobrir a hotbar.",
 	"minimap.config.rotate": "Girar com a câmera",
 	"minimap.config.rotate.tooltip": "Ligado, o minimapa gira com a câmera e o jogador sempre olha para cima. Desligado, o norte fica sempre para cima.",
 	"minimap.config.shape": "Forma",

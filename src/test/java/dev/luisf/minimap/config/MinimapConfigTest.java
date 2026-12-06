@@ -64,4 +64,21 @@ class MinimapConfigTest {
 		assertEquals(MinimapConfig.defaults().miniRadius, loaded.miniRadius);
 		assertTrue(Files.exists(dir.resolve("minimap.json.bak")));
 	}
+
+	@Test
+	void caveModeCyclesThroughAllModes() {
+		assertEquals(MinimapConfig.CaveMode.ALWAYS, MinimapConfig.CaveMode.AUTO.next());
+		assertEquals(MinimapConfig.CaveMode.NEVER, MinimapConfig.CaveMode.ALWAYS.next());
+		assertEquals(MinimapConfig.CaveMode.AUTO, MinimapConfig.CaveMode.NEVER.next());
+	}
+
+	@Test
+	void readsConfigFromVersion020(@TempDir Path dir) throws Exception {
+		Path file = dir.resolve("minimap.json");
+		Files.writeString(file, "{\"version\": 1, \"miniRadius\": 40, \"caveMode\": false}");
+		MinimapConfig config = MinimapConfig.load(file);
+		assertEquals(40, config.miniRadius);
+		assertEquals(MinimapConfig.CaveMode.AUTO, config.cave);
+		assertTrue(Files.exists(file));
+	}
 }

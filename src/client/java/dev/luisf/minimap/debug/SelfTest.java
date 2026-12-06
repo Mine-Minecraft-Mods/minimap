@@ -47,15 +47,23 @@ public final class SelfTest {
 			case 330 -> Screenshot.grab(client, false);
 			case 340 -> {
 				client.gui.setScreen(null);
-				// Surface view for comparison; changes only the in-memory config.
-				MinimapClient.config().caveMode = !MinimapClient.config().caveMode;
+				// Hotkey path: AUTO -> ALWAYS -> NEVER (surface), then back to AUTO at the end.
 				MinimapClient.LOGGER.info("[Minimap] self-test: cave view was {}", MinimapClient.isCaveView());
+				MinimapClient.cycleCaveMode(client);
+				MinimapClient.cycleCaveMode(client);
 			}
+			case 350 -> Screenshot.grab(client, false);
 			case 420 -> {
 				MinimapClient.LOGGER.info("[Minimap] self-test: cave view now {}", MinimapClient.isCaveView());
 				Screenshot.grab(client, false);
 			}
-			case 440 -> client.stop();
+			case 430 -> client.gui.setScreen(new MinimapScreen(null));
+			case 470 -> Screenshot.grab(client, false);
+			case 480 -> {
+				MinimapClient.cycleCaveMode(client);
+				MinimapClient.LOGGER.info("[Minimap] self-test: mode back to {}", MinimapClient.config().cave);
+				client.stop();
+			}
 			default -> {}
 		}
 	}

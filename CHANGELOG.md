@@ -2,6 +2,15 @@
 
 Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-06
+
+### Adicionado
+- Tecla `N` alterna o modo caverna entre **Auto**, **Sempre** e **Nunca**, no jogo e dentro do mapa expandido. A escolha é salva e aparece na barra de ação; o mapa expandido mostra o modo atual e a tecla.
+- Modo **Sempre**: mostra o nível do jogador mesmo na superfície.
+
+### Alterado
+- A opção "Modo caverna" passou de liga/desliga para Auto/Sempre/Nunca e é salva como `cave` em `config/minimap.json`. Configurações da 0.2.0 voltam para Auto.
+
 ## [0.2.0] - 2026-12-05
 
 ### Adicionado
@@ -39,6 +48,7 @@ Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](
 - Tela de configuração (raio, tamanho, rotação, forma, raio do mapa, marcadores, multiplayer), integração opcional com Mod Menu e persistência em `config/minimap.json`.
 - Traduções `pt_br` e `en_us`.
 
+[0.3.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.0

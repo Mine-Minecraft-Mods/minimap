@@ -56,8 +56,11 @@ public final class ConfigScreen extends Screen {
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.allowMultiplayer)
 				.create(colX(9), rowY(9), WIDTH, 20, Component.translatable("minimap.config.allow_multiplayer"), (button, value) -> working.allowMultiplayer = value),
 				"minimap.config.allow_multiplayer.tooltip"));
-		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.caveMode)
-				.create(colX(10), rowY(10), WIDTH, 20, Component.translatable("minimap.config.cave_mode"), (button, value) -> working.caveMode = value),
+		addRenderableWidget(withTooltip(CycleButton.<MinimapConfig.CaveMode>builder(
+						mode -> Component.translatable("minimap.cave_mode." + mode.name().toLowerCase(Locale.ROOT)),
+						working.cave)
+				.withValues(MinimapConfig.CaveMode.values())
+				.create(colX(10), rowY(10), WIDTH, 20, Component.translatable("minimap.config.cave_mode"), (button, value) -> working.cave = value),
 				"minimap.config.cave_mode.tooltip"));
 
 		addRenderableWidget(Button.builder(Component.translatable("minimap.config.save"), button -> save())

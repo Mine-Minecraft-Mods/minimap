@@ -26,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.resources.Identifier;
@@ -63,6 +64,7 @@ public final class MinimapClient implements ClientModInitializer {
 
 	private static KeyMapping openMapKey;
 	private static KeyMapping configKey;
+	private static KeyMapping caveKey;
 
 	private static ClientLevel currentLevel;
 	private static Vec3 lastTextureCenter;
@@ -90,6 +92,7 @@ public final class MinimapClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
 		openMapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.minimap.map", InputConstants.KEY_M, category));
 		configKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.minimap.config", InputConstants.UNKNOWN.getValue(), category));
+		caveKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.minimap.cave", InputConstants.KEY_N, category));
 
 		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> safely("chunk load", () -> {
 			syncLevel(level);
@@ -180,6 +183,9 @@ public final class MinimapClient implements ClientModInitializer {
 		while (configKey.consumeClick()) {
 			client.gui.setScreen(new ConfigScreen(client.gui.screen()));
 		}
+		while (caveKey.consumeClick()) {
+			cycleCaveMode(client);
+		}
 		while (openMapKey.consumeClick()) {
 			client.gui.setScreen(new MinimapScreen(client.gui.screen()));
 		}
@@ -203,6 +209,29 @@ public final class MinimapClient implements ClientModInitializer {
 		dev.luisf.minimap.debug.SelfTest.tick(client);
 	}
 
+	public static KeyMapping caveKey() {
+		return caveKey;
+	}
+
+	/**
+	 * Hotkey: AUTO → ALWAYS → NEVER → AUTO. Saves the choice, applies it on the next tick and
+	 * tells the player in the action bar.
+	 */
+	public static void cycleCaveMode(Minecraft client) {
+		config.cave = config.cave.next();
+		config.save(configPath());
+		ticksSinceLayer = LAYER_INTERVAL_TICKS;
+		if (client.player != null) {
+			client.player.sendOverlayMessage(caveModeLabel());
+		}
+	}
+
+	/** "Cave mode: Auto" and so on, for the action bar and the expanded map. */
+	public static Component caveModeLabel() {
+		return Component.translatable("minimap.cave_mode",
+				Component.translatable("minimap.cave_mode." + config.cave.name().toLowerCase(java.util.Locale.ROOT)));
+	}
+
 	/** Whether the minimap shows the cave layer around the player right now. */
 	public static boolean isCaveView() {
 		return CACHE.layer() != MinimapCache.SURFACE;
@@ -224,9 +253,9 @@ public final class MinimapClient implements ClientModInitializer {
 		}
 		ticksSinceLayer = 0;
 
-		if (!config.caveMode) {
+		if (config.cave == MinimapConfig.CaveMode.NEVER) {
 			underground = false;
-		} else if (level.dimensionType().hasCeiling()) {
+		} else if (config.cave == MinimapConfig.CaveMode.ALWAYS || level.dimensionType().hasCeiling()) {
 			underground = true;
 		} else {
 			BlockPos head = feet.above();

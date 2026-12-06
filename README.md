@@ -12,6 +12,7 @@ Mod Fabric (client-side) para Minecraft Java **26.3** que mostra um minimapa de 
 ## Uso
 
 - **`M`** abre o mapa expandido (e fecha).
+- **`N`** alterna o modo caverna: Auto → Sempre → Nunca (funciona também com o mapa expandido aberto).
 - **Configurações:** pelo Mod Menu ou por uma tecla (sem tecla por padrão; defina em Opções → Controles → Minimap).
 - O minimapa some com F1.
 
@@ -26,7 +27,7 @@ Mod Fabric (client-side) para Minecraft Java **26.3** que mostra um minimapa de 
 | Raio inicial do mapa expandido (zoom ao abrir, 32–256 blocos) | 128 |
 | Mostrar coordenadas / bússola / jogadores / renascimento | ligado |
 | Permitir em multiplayer | desligado |
-| Modo caverna | ligado |
+| Modo caverna (Auto / Sempre / Nunca) | Auto |
 
 As opções ficam em `config/minimap.json`. Se o arquivo estiver corrompido, ele é renomeado para `minimap.json.bak` e recriado com os padrões.
 

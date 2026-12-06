@@ -27,6 +27,7 @@ public final class MinimapScreen extends Screen {
 	private static final int BACKGROUND = 0xCC000000;
 	private static final int PANEL = 0x88000000;
 	private static final int TEXT_COLOR = 0xFFFFFFFF;
+	private static final int CAVE_COLOR = 0xFFFFC857;
 	private static final int PLAYER_COLOR = 0xFFFFFFFF;
 	private static final int RESPAWN_COLOR = 0xFFFFD83D;
 	private static final int OTHER_PLAYER_COLOR = 0xFF4FC3F7;
@@ -119,6 +120,13 @@ public final class MinimapScreen extends Screen {
 			int zoomWidth = client.font.width(zoom);
 			graphics.fill(this.width - zoomWidth - 10, 5, this.width - 4, 5 + client.font.lineHeight, PANEL);
 			graphics.text(client.font, zoom, this.width - zoomWidth - 7, 6, TEXT_COLOR, true);
+
+			Component cave = Component.translatable("minimap.screen.cave", MinimapClient.caveModeLabel(),
+					MinimapClient.caveKey().getTranslatedKeyMessage());
+			int caveWidth = client.font.width(cave);
+			int caveY = 8 + client.font.lineHeight;
+			graphics.fill(6, caveY - 1, 6 + caveWidth + 6, caveY + client.font.lineHeight, PANEL);
+			graphics.text(client.font, cave, 9, caveY, MinimapClient.isCaveView() ? CAVE_COLOR : TEXT_COLOR, true);
 		}
 
 		Component hint = Component.translatable("minimap.screen.hint");
@@ -220,6 +228,10 @@ public final class MinimapScreen extends Screen {
 		int key = event.key();
 		if (key == InputConstants.KEY_M || key == InputConstants.KEY_ESCAPE) {
 			onClose();
+			return true;
+		}
+		if (MinimapClient.caveKey().matches(event)) {
+			MinimapClient.cycleCaveMode(minecraft);
 			return true;
 		}
 		return super.keyPressed(event);

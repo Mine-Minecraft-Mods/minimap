@@ -2,10 +2,15 @@
 	"key.category.minimap.main": "Minimap",
 	"key.minimap.map": "Abrir mapa",
 	"key.minimap.config": "Abrir configurações",
+	"key.minimap.cave": "Alternar modo caverna",
 
 	"minimap.hud.coordinates": "X: %s  Z: %s  (%s m)",
 	"minimap.hud.cave": "Caverna · Y %s",
 	"minimap.hud.disabled_server": "minimapa desativado neste servidor",
+	"minimap.cave_mode": "Modo caverna: %s",
+	"minimap.cave_mode.auto": "Auto",
+	"minimap.cave_mode.always": "Sempre",
+	"minimap.cave_mode.never": "Nunca",
 
 	"minimap.compass.n": "N",
 	"minimap.compass.s": "S",
@@ -15,6 +20,7 @@
 	"minimap.screen.title": "Mapa",
 	"minimap.screen.coordinates": "X: %s  Z: %s",
 	"minimap.screen.zoom": "Zoom: %s blocos/px",
+	"minimap.screen.cave": "%s  [%s]",
 	"minimap.screen.hint": "M ou Esc para fechar  ·  arraste para mover  ·  scroll para zoom",
 	"minimap.marker.respawn": "Renascimento",
 
@@ -42,7 +48,7 @@
 	"minimap.config.allow_multiplayer": "Permitir em multiplayer",
 	"minimap.config.allow_multiplayer.tooltip": "Liga o minimapa também em servidores remotos. Muitos servidores proíbem mods de mapa com jogadores.",
 	"minimap.config.cave_mode": "Modo caverna",
-	"minimap.config.cave_mode.tooltip": "Debaixo da terra ou no Nether, mostra o nível em que você está (túneis, paredes e o chão abaixo) em vez da superfície.",
+	"minimap.config.cave_mode.tooltip": "Auto: mostra o nível em que você está quando está debaixo da terra ou no Nether. Sempre: mostra sempre o seu nível. Nunca: mostra sempre a superfície. A tecla N (Opções → Controles) alterna entre os três, também no mapa expandido.",
 	"minimap.config.save": "Salvar",
 	"minimap.config.cancel": "Cancelar"
 }

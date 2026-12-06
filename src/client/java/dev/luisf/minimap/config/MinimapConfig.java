@@ -35,6 +35,16 @@ public final class MinimapConfig {
 	/** Shape of the minimap in the corner. */
 	public enum Shape { SQUARE, CIRCLE }
 
+	/** AUTO: underground or in the Nether; ALWAYS: always the player's level; NEVER: always the surface. */
+	public enum CaveMode {
+		AUTO, ALWAYS, NEVER;
+
+		/** Next mode for the hotkey: AUTO → ALWAYS → NEVER → AUTO. */
+		public CaveMode next() {
+			return values()[(ordinal() + 1) % values().length];
+		}
+	}
+
 	public int version = CURRENT_VERSION;
 	/** Blocks from the player to each edge of the corner minimap. */
 	public int miniRadius = DEFAULT_MINI_RADIUS;
@@ -51,8 +61,11 @@ public final class MinimapConfig {
 	public boolean showPlayers = true;
 	public boolean showRespawn = true;
 	public boolean allowMultiplayer = false;
-	/** Shows the level around the player instead of the surface when underground or in the Nether. */
-	public boolean caveMode = true;
+	/**
+	 * When the map shows the level around the player instead of the surface. Stored as
+	 * {@code cave}; the boolean {@code caveMode} of 0.2.0 is ignored (it defaulted to AUTO).
+	 */
+	public CaveMode cave = CaveMode.AUTO;
 
 	public static MinimapConfig defaults() {
 		MinimapConfig config = new MinimapConfig();
@@ -112,6 +125,9 @@ public final class MinimapConfig {
 		mapRadius = Math.clamp(mapRadius, MIN_MAP_RADIUS, MAX_MAP_RADIUS);
 		if (shape == null) {
 			shape = Shape.SQUARE;
+		}
+		if (cave == null) {
+			cave = CaveMode.AUTO;
 		}
 	}
 

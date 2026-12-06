@@ -14,7 +14,8 @@ import net.minecraft.network.chat.Component;
 public final class ConfigScreen extends Screen {
 	private static final int TOP = 40;
 	private static final int ROW = 22;
-	private static final int WIDTH = 200;
+	private static final int WIDTH = 150;
+	private static final int GAP = 8;
 
 	private final Screen parent;
 	private final MinimapConfig working;
@@ -27,52 +28,53 @@ public final class ConfigScreen extends Screen {
 
 	@Override
 	protected void init() {
-		int left = width / 2 - WIDTH / 2;
-		int y = TOP;
 
-		addRenderableWidget(withTooltip(new MiniRadiusSlider(left, y, WIDTH, 20), "minimap.config.mini_radius.tooltip"));
-		y += ROW;
-		addRenderableWidget(withTooltip(new MiniSizeSlider(left, y, WIDTH, 20), "minimap.config.mini_size.tooltip"));
-		y += ROW;
+		addRenderableWidget(withTooltip(new MiniRadiusSlider(colX(0), rowY(0), WIDTH, 20), "minimap.config.mini_radius.tooltip"));
+		addRenderableWidget(withTooltip(new MiniSizeSlider(colX(1), rowY(1), WIDTH, 20), "minimap.config.mini_size.tooltip"));
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.rotate)
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.rotate"), (button, value) -> working.rotate = value),
+				.create(colX(2), rowY(2), WIDTH, 20, Component.translatable("minimap.config.rotate"), (button, value) -> working.rotate = value),
 				"minimap.config.rotate.tooltip"));
-		y += ROW;
 		addRenderableWidget(withTooltip(CycleButton.<MinimapConfig.Shape>builder(
 						shape -> Component.translatable("minimap.config.shape." + shape.name().toLowerCase(Locale.ROOT)),
 						working.shape)
 				.withValues(MinimapConfig.Shape.values())
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.shape"), (button, value) -> working.shape = value),
+				.create(colX(3), rowY(3), WIDTH, 20, Component.translatable("minimap.config.shape"), (button, value) -> working.shape = value),
 				"minimap.config.shape.tooltip"));
-		y += ROW;
-		addRenderableWidget(withTooltip(new MapRadiusSlider(left, y, WIDTH, 20), "minimap.config.map_radius.tooltip"));
-		y += ROW;
+		addRenderableWidget(withTooltip(new MapRadiusSlider(colX(4), rowY(4), WIDTH, 20), "minimap.config.map_radius.tooltip"));
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.showCoordinates)
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.show_coordinates"), (button, value) -> working.showCoordinates = value),
+				.create(colX(5), rowY(5), WIDTH, 20, Component.translatable("minimap.config.show_coordinates"), (button, value) -> working.showCoordinates = value),
 				"minimap.config.show_coordinates.tooltip"));
-		y += ROW;
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.showCompass)
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.show_compass"), (button, value) -> working.showCompass = value),
+				.create(colX(6), rowY(6), WIDTH, 20, Component.translatable("minimap.config.show_compass"), (button, value) -> working.showCompass = value),
 				"minimap.config.show_compass.tooltip"));
-		y += ROW;
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.showPlayers)
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.show_players"), (button, value) -> working.showPlayers = value),
+				.create(colX(7), rowY(7), WIDTH, 20, Component.translatable("minimap.config.show_players"), (button, value) -> working.showPlayers = value),
 				"minimap.config.show_players.tooltip"));
-		y += ROW;
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.showRespawn)
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.show_respawn"), (button, value) -> working.showRespawn = value),
+				.create(colX(8), rowY(8), WIDTH, 20, Component.translatable("minimap.config.show_respawn"), (button, value) -> working.showRespawn = value),
 				"minimap.config.show_respawn.tooltip"));
-		y += ROW;
 		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.allowMultiplayer)
-				.create(left, y, WIDTH, 20, Component.translatable("minimap.config.allow_multiplayer"), (button, value) -> working.allowMultiplayer = value),
+				.create(colX(9), rowY(9), WIDTH, 20, Component.translatable("minimap.config.allow_multiplayer"), (button, value) -> working.allowMultiplayer = value),
 				"minimap.config.allow_multiplayer.tooltip"));
+		addRenderableWidget(withTooltip(CycleButton.onOffBuilder(working.caveMode)
+				.create(colX(10), rowY(10), WIDTH, 20, Component.translatable("minimap.config.cave_mode"), (button, value) -> working.caveMode = value),
+				"minimap.config.cave_mode.tooltip"));
 
 		addRenderableWidget(Button.builder(Component.translatable("minimap.config.save"), button -> save())
-				.bounds(width / 2 - WIDTH / 2 - 2, height - 28, WIDTH / 2, 20)
+				.bounds(width / 2 - WIDTH - GAP / 2, height - 28, WIDTH, 20)
 				.build());
 		addRenderableWidget(Button.builder(Component.translatable("minimap.config.cancel"), button -> onClose())
-				.bounds(width / 2 + 2, height - 28, WIDTH / 2, 20)
+				.bounds(width / 2 + GAP / 2, height - 28, WIDTH, 20)
 				.build());
+	}
+
+	/** Options are laid out in two columns. */
+	private int colX(int index) {
+		return width / 2 - WIDTH - GAP / 2 + (index % 2) * (WIDTH + GAP);
+	}
+
+	private int rowY(int index) {
+		return TOP + (index / 2) * ROW;
 	}
 
 	@Override

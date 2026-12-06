@@ -110,4 +110,12 @@ class MinimapMathTest {
 		assertEquals(0.0, north[0], 1e-9);
 		assertEquals(-1.0, north[1], 1e-9);
 	}
+
+	@Test
+	void caveShadeDarkensDeeperFloors() {
+		assertEquals(1.0f, MinimapMath.caveShade(64, 64), 1e-6);
+		assertTrue(MinimapMath.caveShade(60, 64) < MinimapMath.caveShade(63, 64));
+		assertEquals(0.35f, MinimapMath.caveShade(0, 64), 1e-6);
+		assertEquals(1.15f, MinimapMath.caveShade(100, 64), 1e-6);
+	}
 }

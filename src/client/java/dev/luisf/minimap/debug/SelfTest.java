@@ -1,6 +1,7 @@
 package dev.luisf.minimap.debug;
 
 import dev.luisf.minimap.MinimapClient;
+import dev.luisf.minimap.config.ConfigScreen;
 import dev.luisf.minimap.screen.MinimapScreen;
 import java.io.File;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,13 @@ public final class SelfTest {
 		ticksInWorld++;
 		File dir = new File(client.gameDirectory, "screenshots");
 		switch (ticksInWorld) {
+			case 190 -> {
+				net.minecraft.core.BlockPos head = client.player.blockPosition().above();
+				MinimapClient.LOGGER.info("[Minimap] self-test: head={} sky={} surface={} cave={}", head,
+						client.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, head),
+						client.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+								head.getX(), head.getZ()), MinimapClient.isCaveView());
+			}
 			case 200 -> {
 				dir.mkdirs();
 				try {
@@ -35,7 +43,19 @@ public final class SelfTest {
 			}
 			case 220 -> client.gui.setScreen(new MinimapScreen(null));
 			case 300 -> Screenshot.grab(client, false);
-			case 320 -> client.stop();
+			case 310 -> client.gui.setScreen(new ConfigScreen(null));
+			case 330 -> Screenshot.grab(client, false);
+			case 340 -> {
+				client.gui.setScreen(null);
+				// Surface view for comparison; changes only the in-memory config.
+				MinimapClient.config().caveMode = !MinimapClient.config().caveMode;
+				MinimapClient.LOGGER.info("[Minimap] self-test: cave view was {}", MinimapClient.isCaveView());
+			}
+			case 420 -> {
+				MinimapClient.LOGGER.info("[Minimap] self-test: cave view now {}", MinimapClient.isCaveView());
+				Screenshot.grab(client, false);
+			}
+			case 440 -> client.stop();
 			default -> {}
 		}
 	}

@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.MapColor;
@@ -31,13 +32,27 @@ public final class MinimapCache {
 		public final int[] colors = new int[256];
 		public final int[] heights = new int[256];
 		public boolean scanned;
+		/** Layer this chunk was scanned for: {@link #SURFACE} or the cave start height. */
+		public int layer = SURFACE;
 	}
+
+	/** Layer value for the normal top-down view (topmost block of each column). */
+	public static final int SURFACE = Integer.MIN_VALUE;
+	/** Colour of solid rock around the player's level in cave mode. */
+	public static final int WALL_COLOR = 0xFF161616;
+	/** Colour of a drop deeper than {@link #FLOOR_DEPTH} in cave mode. */
+	public static final int VOID_COLOR = 0xFF05050C;
+	/** Solid blocks allowed above an opening before the column counts as wall. */
+	private static final int WALL_DEPTH = 3;
+	/** How far below the opening the floor is searched in cave mode. */
+	private static final int FLOOR_DEPTH = 24;
 
 	private final Long2ObjectOpenHashMap<ChunkData> chunks = new Long2ObjectOpenHashMap<>();
 	/** Every chunk the client has loaded, tracked even while indexing is off. */
 	private final LongOpenHashSet loadedChunks = new LongOpenHashSet();
 	private final LongLinkedOpenHashSet pending = new LongLinkedOpenHashSet();
 	private boolean indexing = true;
+	private int layer = SURFACE;
 	private long version;
 
 	public void onChunkLoad(long chunkKey) {
@@ -117,6 +132,26 @@ public final class MinimapCache {
 		return version;
 	}
 
+	/** Current layer: {@link #SURFACE} or the height the cave scan starts at (player's head). */
+	public int layer() {
+		return layer;
+	}
+
+	/**
+	 * Switches between the surface and a cave layer. Loaded chunks are queued for a new scan; their
+	 * old colours stay visible until the new scan replaces them (nearest chunks first).
+	 */
+	public void setLayer(int newLayer) {
+		if (newLayer == layer) {
+			return;
+		}
+		layer = newLayer;
+		if (indexing) {
+			pending.addAll(loadedChunks);
+		}
+		version++;
+	}
+
 	public boolean isIndexing() {
 		return indexing;
 	}
@@ -147,35 +182,59 @@ public final class MinimapCache {
 
 		LevelChunkSection[] sections = chunk.getSections();
 		int minY = chunk.getMinY();
+		int maxY = minY + (sections.length << 4) - 1;
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		data.layer = layer;
 
 		for (int localZ = 0; localZ < 16; localZ++) {
 			for (int localX = 0; localX < 16; localX++) {
-				int topY = minY;
-				net.minecraft.world.level.block.state.BlockState top = null;
-				for (int section = sections.length - 1; section >= 0 && top == null; section--) {
-					LevelChunkSection chunkSection = sections[section];
-					if (chunkSection.hasOnlyAir()) {
-						continue;
-					}
-					int baseY = minY + (section << 4);
-					for (int localY = 15; localY >= 0; localY--) {
-						net.minecraft.world.level.block.state.BlockState state = chunkSection.getBlockState(localX, localY, localZ);
-						if (!state.isAir()) {
-							top = state;
-							topY = baseY + localY;
+				int worldX = (ChunkPos.getX(chunkKey) << 4) + localX;
+				int worldZ = (ChunkPos.getZ(chunkKey) << 4) + localZ;
+				int index = localZ * 16 + localX;
+				int startY = layer == SURFACE ? maxY : Math.min(layer, maxY);
+
+				if (layer != SURFACE) {
+					// Cave view: look for an opening near the player's head, then for its floor.
+					int openY = Integer.MIN_VALUE;
+					for (int y = startY; y >= startY - WALL_DEPTH && y >= minY; y--) {
+						if (isOpen(level, sections, minY, localX, y, localZ, pos.set(worldX, y, worldZ))) {
+							openY = y;
 							break;
 						}
 					}
+					if (openY == Integer.MIN_VALUE) {
+						data.colors[index] = WALL_COLOR;
+						data.heights[index] = startY;
+						continue;
+					}
+					startY = openY;
+				}
+
+				int bottom = layer == SURFACE ? minY : Math.max(minY, startY - FLOOR_DEPTH);
+				int topY = Integer.MIN_VALUE;
+				BlockState top = null;
+				for (int y = startY; y >= bottom; y--) {
+					LevelChunkSection section = sections[(y - minY) >> 4];
+					if (section.hasOnlyAir()) {
+						y = minY + (((y - minY) >> 4) << 4); // skip to the bottom of this section
+						continue;
+					}
+					BlockState state = section.getBlockState(localX, (y - minY) & 15, localZ);
+					if (!isOpen(level, state, pos.set(worldX, y, worldZ))) {
+						top = state;
+						topY = y;
+						break;
+					}
 				}
 				if (top == null) {
+					if (layer != SURFACE) {
+						data.colors[index] = VOID_COLOR;
+						data.heights[index] = bottom;
+					}
 					continue;
 				}
 
-				int worldX = (ChunkPos.getX(chunkKey) << 4) + localX;
-				int worldZ = (ChunkPos.getZ(chunkKey) << 4) + localZ;
 				pos.set(worldX, topY, worldZ);
-				int index = localZ * 16 + localX;
 				data.colors[index] = colorOf(level, client, top, pos);
 				data.heights[index] = topY;
 			}
@@ -184,9 +243,20 @@ public final class MinimapCache {
 		version++;
 	}
 
+	/** Air and blocks with no map colour (torches, glass, rails...) are seen through. */
+	private static boolean isOpen(ClientLevel level, BlockState state, BlockPos pos) {
+		return state.isAir() || (state.getFluidState().isEmpty() && state.getMapColor(level, pos) == MapColor.NONE);
+	}
+
+	private static boolean isOpen(ClientLevel level, LevelChunkSection[] sections, int minY, int localX, int y,
+			int localZ, BlockPos pos) {
+		LevelChunkSection section = sections[(y - minY) >> 4];
+		return section.hasOnlyAir() || isOpen(level, section.getBlockState(localX, (y - minY) & 15, localZ), pos);
+	}
+
 	/** Colour of the top face of a block: biome tint when the block has one, map colour otherwise. */
 	private static int colorOf(ClientLevel level, Minecraft client,
-			net.minecraft.world.level.block.state.BlockState state, BlockPos.MutableBlockPos pos) {
+			BlockState state, BlockPos.MutableBlockPos pos) {
 		if (state.getFluidState().is(FluidTags.WATER)) {
 			return ARGB.opaque(BiomeColors.getAverageWaterColor(level, pos));
 		}

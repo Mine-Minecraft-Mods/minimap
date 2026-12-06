@@ -4,6 +4,7 @@
 	"key.minimap.config": "Abrir configurações",
 
 	"minimap.hud.coordinates": "X: %s  Z: %s  (%s m)",
+	"minimap.hud.cave": "Caverna · Y %s",
 	"minimap.hud.disabled_server": "minimapa desativado neste servidor",
 
 	"minimap.compass.n": "N",
@@ -40,6 +41,8 @@
 	"minimap.config.show_respawn.tooltip": "Mostra o ponto de renascimento (cama ou âncora) no mapa.",
 	"minimap.config.allow_multiplayer": "Permitir em multiplayer",
 	"minimap.config.allow_multiplayer.tooltip": "Liga o minimapa também em servidores remotos. Muitos servidores proíbem mods de mapa com jogadores.",
+	"minimap.config.cave_mode": "Modo caverna",
+	"minimap.config.cave_mode.tooltip": "Debaixo da terra ou no Nether, mostra o nível em que você está (túneis, paredes e o chão abaixo) em vez da superfície.",
 	"minimap.config.save": "Salvar",
 	"minimap.config.cancel": "Cancelar"
 }

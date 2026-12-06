@@ -26,6 +26,7 @@ public final class MinimapHud {
 	private static final int BORDER_COLOR = 0xFF101010;
 	private static final int TEXT_COLOR = 0xFFFFFFFF;
 	private static final int NORTH_COLOR = 0xFFFF5555;
+	private static final int CAVE_COLOR = 0xFFFFC857;
 	private static final int SHADOW_COLOR = 0xFF000000;
 	private static final int PLAYER_COLOR = 0xFFFFFFFF;
 	private static final int RESPAWN_COLOR = 0xFFFFD83D;
@@ -81,6 +82,14 @@ public final class MinimapHud {
 			drawMarkers(graphics, x, y, size, yaw, center);
 			if (config.showCoordinates) {
 				drawCoordinates(graphics, client, x, y, center);
+			}
+			if (MinimapClient.isCaveView()) {
+				Component cave = Component.translatable("minimap.hud.cave", (int) Math.floor(center.y));
+				int caveWidth = client.font.width(cave);
+				int caveX = x + (size - caveWidth) / 2;
+				int caveY = bottom - client.font.lineHeight - 2;
+				graphics.fill(caveX - 2, caveY - 1, caveX + caveWidth + 2, caveY + client.font.lineHeight, BACKGROUND);
+				graphics.text(client.font, cave, caveX, caveY, CAVE_COLOR, true);
 			}
 		});
 	}

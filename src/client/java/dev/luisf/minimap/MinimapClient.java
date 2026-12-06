@@ -25,6 +25,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.LevelData;
@@ -66,6 +69,19 @@ public final class MinimapClient implements ClientModInitializer {
 	private static int ticksSinceTexture = TEXTURE_INTERVAL_TICKS;
 	private static int ticksSinceMarkers = MARKER_INTERVAL_TICKS;
 	private static Markers markers = Markers.EMPTY;
+	private static boolean underground;
+	private static int ticksSinceLayer;
+
+	/** Ticks between underground checks (0.5 s). */
+	private static final int LAYER_INTERVAL_TICKS = 10;
+	/** Vertical movement (blocks) that moves the cave layer. */
+	private static final int LAYER_STEP = 2;
+	/** Blocks between the head and the surface above it that switch to the cave view. */
+	private static final int ENTER_CAVE_DEPTH = 5;
+	/** Cover at or below which the player is back outside (houses, overhangs). */
+	private static final int LEAVE_CAVE_DEPTH = 2;
+	/** Sky light at the head that means open sky beside the player (overhangs, cave mouths). */
+	private static final int OPEN_SKY_LIGHT = 14;
 
 	@Override
 	public void onInitializeClient() {
@@ -181,9 +197,51 @@ public final class MinimapClient implements ClientModInitializer {
 					client.player.blockPosition().getZ() >> 4, SCAN_BUDGET_NANOS);
 		}
 
+		updateLayer(client, level);
 		updateTexture(client, level, allowed);
 		updateMarkers(client, level, allowed);
 		dev.luisf.minimap.debug.SelfTest.tick(client);
+	}
+
+	/** Whether the minimap shows the cave layer around the player right now. */
+	public static boolean isCaveView() {
+		return CACHE.layer() != MinimapCache.SURFACE;
+	}
+
+	/**
+	 * Picks the cave layer when the player is underground (several blocks below the terrain above
+	 * them, without open sky beside them) or in a dimension with a ceiling, and the surface
+	 * otherwise. Different enter/leave depths keep it from flickering at cave mouths.
+	 */
+	private static void updateLayer(Minecraft client, ClientLevel level) {
+		ticksSinceLayer++;
+		BlockPos feet = client.player.blockPosition();
+		int headY = feet.getY() + 1;
+		int current = CACHE.layer();
+		boolean layerFar = current != MinimapCache.SURFACE && Math.abs(current - headY) >= LAYER_STEP;
+		if (ticksSinceLayer < LAYER_INTERVAL_TICKS && !layerFar) {
+			return;
+		}
+		ticksSinceLayer = 0;
+
+		if (!config.caveMode) {
+			underground = false;
+		} else if (level.dimensionType().hasCeiling()) {
+			underground = true;
+		} else {
+			BlockPos head = feet.above();
+			// Heightmap = one above the highest motion-blocking block (leaves ignored), so this counts
+			// the blocks (solid or air pockets) between the head and the open sky.
+			int depth = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ()) - head.getY() - 1;
+			boolean openSky = level.getBrightness(LightLayer.SKY, head) >= OPEN_SKY_LIGHT;
+			underground = !openSky && depth >= (underground ? LEAVE_CAVE_DEPTH + 1 : ENTER_CAVE_DEPTH);
+		}
+
+		if (!underground) {
+			CACHE.setLayer(MinimapCache.SURFACE);
+		} else if (current == MinimapCache.SURFACE || Math.abs(current - headY) >= LAYER_STEP) {
+			CACHE.setLayer(headY);
+		}
 	}
 
 	private static void updateTexture(Minecraft client, ClientLevel level, boolean allowed) {
@@ -244,6 +302,8 @@ public final class MinimapClient implements ClientModInitializer {
 			lastTextureCenter = null;
 			ticksSinceTexture = TEXTURE_INTERVAL_TICKS;
 			markers = Markers.EMPTY;
+			underground = false;
+			CACHE.setLayer(MinimapCache.SURFACE);
 		}
 	}
 

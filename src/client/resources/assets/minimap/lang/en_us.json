@@ -4,6 +4,7 @@
 	"key.minimap.config": "Open settings",
 
 	"minimap.hud.coordinates": "X: %s  Z: %s  (%s m)",
+	"minimap.hud.cave": "Cave · Y %s",
 	"minimap.hud.disabled_server": "minimap disabled on this server",
 
 	"minimap.compass.n": "N",
@@ -40,6 +41,8 @@
 	"minimap.config.show_respawn.tooltip": "Shows the respawn point (bed or anchor) on the map.",
 	"minimap.config.allow_multiplayer": "Allow in multiplayer",
 	"minimap.config.allow_multiplayer.tooltip": "Enables the minimap on remote servers too. Many servers ban map mods that show players.",
+	"minimap.config.cave_mode": "Cave mode",
+	"minimap.config.cave_mode.tooltip": "Underground or in the Nether, shows the level you are on (tunnels, walls and the floor below) instead of the surface.",
 	"minimap.config.save": "Save",
 	"minimap.config.cancel": "Cancel"
 }

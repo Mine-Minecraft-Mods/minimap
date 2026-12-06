@@ -32,6 +32,13 @@ public final class MinimapMap {
 		if (argb == 0) {
 			return UNLOADED_COLOR;
 		}
+		if (data.layer != MinimapCache.SURFACE) {
+			if (argb == MinimapCache.WALL_COLOR || argb == MinimapCache.VOID_COLOR) {
+				return argb;
+			}
+			// Floors at the player's feet keep their colour; deeper floors get darker.
+			return MinimapMath.scaleRgb(argb, MinimapMath.caveShade(data.heights[index], data.layer - 1));
+		}
 		float shade = MinimapMath.heightShade(data.heights[index], level.getSeaLevel());
 		return MinimapMath.scaleRgb(argb, shade);
 	}

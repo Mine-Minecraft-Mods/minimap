@@ -51,6 +51,8 @@ public final class MinimapConfig {
 	public boolean showPlayers = true;
 	public boolean showRespawn = true;
 	public boolean allowMultiplayer = false;
+	/** Shows the level around the player instead of the surface when underground or in the Nether. */
+	public boolean caveMode = true;
 
 	public static MinimapConfig defaults() {
 		MinimapConfig config = new MinimapConfig();

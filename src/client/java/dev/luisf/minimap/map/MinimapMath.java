@@ -83,6 +83,14 @@ public final class MinimapMath {
 		return (float) clamp(1.0 + (height - seaLevel) * 0.006, 0.70, 1.30);
 	}
 
+	/**
+	 * Brightness factor for cave floors: {@code 1} at the player's feet, darker for each block
+	 * below, slightly brighter for raised ground.
+	 */
+	public static float caveShade(int height, int feetY) {
+		return (float) clamp(1.0 + (height - feetY) * 0.04, 0.35, 1.15);
+	}
+
 	/** Multiplies the RGB channels of {@code argb} by {@code factor}, keeping the alpha. */
 	public static int scaleRgb(int argb, float factor) {
 		int alpha = argb & 0xFF000000;

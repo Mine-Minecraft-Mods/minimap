@@ -2,6 +2,16 @@
 
 Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-05
+
+### Adicionado
+- Modo caverna: debaixo da terra (5 ou mais blocos entre a cabeça e a superfície, sem céu aberto ao lado) ou no Nether, o minimapa e o mapa expandido mostram o nível do jogador em vez da superfície. Rocha maciça fica escura, túneis mostram o chão logo abaixo e pisos mais fundos ficam mais escuros. O HUD mostra `Caverna · Y`.
+- Opção "Modo caverna" na configuração (ligada por padrão).
+
+### Alterado
+- Blocos sem cor de mapa (tochas, vidro, trilhos) são vistos através, também na superfície.
+- A tela de configuração usa duas colunas para caber em janelas pequenas.
+
 ## [0.1.1] - 2026-12-05
 
 ### Corrigido
@@ -29,5 +39,6 @@ Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](
 - Tela de configuração (raio, tamanho, rotação, forma, raio do mapa, marcadores, multiplayer), integração opcional com Mod Menu e persistência em `config/minimap.json`.
 - Traduções `pt_br` e `en_us`.
 
+[0.2.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.0

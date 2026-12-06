@@ -20,6 +20,17 @@ repositories {
 loom {
 	splitEnvironmentSourceSets()
 
+	runs {
+		client {
+			// ./gradlew runClient -PquickPlay=<world>: opens the world straight away and runs the
+			// screenshot self-test (see dev.luisf.minimap.debug.SelfTest).
+			if (project.hasProperty("quickPlay")) {
+				programArgs "--quickPlaySingleplayer", project.property("quickPlay").toString()
+				vmArg "-Dminimap.selftest=true"
+			}
+		}
+	}
+
 	mods {
 		"minimap" {
 			sourceSet sourceSets.main

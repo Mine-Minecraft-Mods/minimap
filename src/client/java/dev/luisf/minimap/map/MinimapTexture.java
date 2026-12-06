@@ -1,18 +1,15 @@
 package dev.luisf.minimap.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.backend.opengl.GlSampler;
 import dev.luisf.minimap.MinimapClient;
 import dev.luisf.minimap.config.MinimapConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
-import java.util.OptionalDouble;
 
 /**
  * A square texture holding the top-down map. The texture is centred on a world position and
@@ -28,11 +25,6 @@ import java.util.OptionalDouble;
  * {@code blit(GpuTextureView, GpuSampler, ...)} path instead.
  */
 public final class MinimapTexture {
-	private static final GpuSampler SAMPLER = new GlSampler(
-			AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
-			FilterMode.NEAREST, FilterMode.NEAREST,
-			1, OptionalDouble.empty());
-
 	private final int size;
 	private final boolean rotate;
 	private final Identifier id;
@@ -62,7 +54,7 @@ public final class MinimapTexture {
 
 	/** Nearest-neighbor sampler that clamps to the edge. */
 	public GpuSampler sampler() {
-		return SAMPLER;
+		return com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
 	}
 
 	/** Rebuilds every pixel around {@code (centerX, centerZ)}. */
@@ -90,12 +82,13 @@ public final class MinimapTexture {
 		NativeImage pixels = texture.getPixels();
 		double screenY = (row + 0.5) / size * 2.0 - 1.0;
 		boolean circle = shape == MinimapConfig.Shape.CIRCLE;
+		boolean rotateNow = rotate && MinimapClient.config().rotate;
 
 		for (int x = 0; x < size; x++) {
 			double screenX = (x + 0.5) / size * 2.0 - 1.0;
-			int color = MinimapMap.UNLOADED_COLOR;
+			int color = 0; // transparent outside the circle
 			if (!circle || screenX * screenX + screenY * screenY <= 1.0) {
-				double[] offset = MinimapMath.worldOffset(screenX * radius, screenY * radius, yaw, rotate);
+				double[] offset = MinimapMath.worldOffset(screenX * radius, screenY * radius, yaw, rotateNow);
 				int blockX = (int) Math.floor(centerX + offset[0]);
 				int blockZ = (int) Math.floor(centerZ + offset[1]);
 				int sampled = map.colorAt(level, blockX, blockZ);
@@ -103,6 +96,11 @@ public final class MinimapTexture {
 			}
 			pixels.setPixel(x, row, color);
 		}
+	}
+
+	/** The CPU-side pixels (debug dumps). */
+	public com.mojang.blaze3d.platform.NativeImage pixels() {
+		return texture.getPixels();
 	}
 
 	/** Closes the GPU texture and sampler (world change). */

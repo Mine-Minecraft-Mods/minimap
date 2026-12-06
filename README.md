@@ -22,7 +22,7 @@ Mod Fabric (client-side) para Minecraft Java **26.3** que mostra um minimapa de 
 | Tamanho do minimapa (48–256 px) | 128 |
 | Girar com a câmera | ligado |
 | Forma | quadrado |
-| Raio do mapa expandido (32–256 blocos) | 128 |
+| Raio inicial do mapa expandido (zoom ao abrir, 32–256 blocos) | 128 |
 | Mostrar coordenadas / bússola / jogadores / renascimento | ligado |
 | Permitir em multiplayer | desligado |
 
@@ -51,6 +51,7 @@ O jar fica em `build/libs/`. Copie-o para `%APPDATA%\.minecraft\mods`.
 
 - `./gradlew test`: testes JUnit da matemática de coordenadas e da configuração.
 - `./gradlew runProductionClient`: roda o jar num cliente de produção.
+- `./gradlew runClient -PquickPlay=<mundo>`: abre o mundo `run/saves/<mundo>` e roda o autoteste (capturas em `run/screenshots`, depois fecha o jogo).
 
 ## Como funciona
 

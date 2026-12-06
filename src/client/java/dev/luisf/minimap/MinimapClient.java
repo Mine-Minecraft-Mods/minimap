@@ -183,6 +183,7 @@ public final class MinimapClient implements ClientModInitializer {
 
 		updateTexture(client, level, allowed);
 		updateMarkers(client, level, allowed);
+		dev.luisf.minimap.debug.SelfTest.tick(client);
 	}
 
 	private static void updateTexture(Minecraft client, ClientLevel level, boolean allowed) {

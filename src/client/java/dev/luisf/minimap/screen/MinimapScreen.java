@@ -38,6 +38,7 @@ public final class MinimapScreen extends Screen {
 	private double offsetX;
 	private double offsetY;
 	private boolean dragging;
+	private boolean initialized;
 
 	public MinimapScreen(Screen parent) {
 		super(Component.translatable("minimap.screen.title"));
@@ -49,6 +50,18 @@ public final class MinimapScreen extends Screen {
 		Minecraft client = Minecraft.getInstance();
 		Vec3 position = client.player == null ? Vec3.ZERO : client.player.position();
 		centerOn(position.x, position.z);
+		if (!initialized) {
+			// The configured radius sets the initial zoom: that many blocks to the nearest edge.
+			blocksPerPixel = MinimapMath.clampBlocksPerPixel(
+					MinimapClient.config().mapRadius * 2.0 / Math.max(1, Math.min(width, height)),
+					MIN_BLOCKS_PER_PIXEL, MAX_BLOCKS_PER_PIXEL);
+			initialized = true;
+		}
+	}
+
+	/** Blocks from the centre to each edge of the map texture: enough to cover the whole screen. */
+	private int textureRadius() {
+		return (int) Math.ceil(Math.max(width, height) / 2.0 * blocksPerPixel) + 1;
 	}
 
 	@Override
@@ -59,27 +72,31 @@ public final class MinimapScreen extends Screen {
 				return;
 			}
 			MinimapClient.mapTexture().updateSlice(client.level, MinimapClient.map(), centerX, centerZ, 0.0,
-					MinimapConfig.Shape.SQUARE, MinimapClient.config().mapRadius, SLICE_ROWS);
+					MinimapConfig.Shape.SQUARE, textureRadius(), SLICE_ROWS);
 		});
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		extractBackground(graphics, mouseX, mouseY, partialTick);
+		// Screen already extracts (and blurs) the background before calling this; blurring again
+		// crashes with "Can only blur once per frame".
 		graphics.fill(0, 0, width, height, BACKGROUND);
 
 		Minecraft client = Minecraft.getInstance();
 		if (MinimapClient.mapTexture() == null) {
 			return;
 		}
-		MinimapConfig config = MinimapClient.config();
-		double drawSize = config.mapRadius * 2.0 / blocksPerPixel;
+		double drawSize = textureRadius() * 2.0 / blocksPerPixel;
 		double drawX = width / 2.0 + offsetX - drawSize / 2.0;
 		double drawY = height / 2.0 + offsetY - drawSize / 2.0;
 
 		MinimapTexture mapTexture = MinimapClient.mapTexture();
-		graphics.blit(mapTexture.view(), mapTexture.sampler(), (int) Math.round(drawX), (int) Math.round(drawY),
-				(int) Math.ceil(drawSize), (int) Math.ceil(drawSize), 0.0F, 0.0F, 1.0F, 1.0F);
+		int x0 = (int) Math.round(drawX);
+		int y0 = (int) Math.round(drawY);
+		int x1 = (int) Math.round(drawX + drawSize);
+		int y1 = (int) Math.round(drawY + drawSize);
+		// 26.x blit takes corners (x0, y0, x1, y1) and UVs as (u0, u1, v0, v1).
+		graphics.blit(mapTexture.view(), mapTexture.sampler(), x0, y0, x1, y1, 0.0F, 1.0F, 0.0F, 1.0F);
 
 		if (client.player != null) {
 			drawMarkers(graphics, client);
@@ -89,9 +106,6 @@ public final class MinimapScreen extends Screen {
 	}
 
 	private void drawOverlay(GuiGraphicsExtractor graphics, Minecraft client, int mouseX, int mouseY) {
-		Component title = Component.translatable("minimap.screen.title");
-		graphics.text(client.font, title, 6, 5, TEXT_COLOR, true);
-
 		if (client.player != null) {
 			int worldX = (int) Math.floor(screenToWorldX(mouseX));
 			int worldZ = (int) Math.floor(screenToWorldY(mouseY));

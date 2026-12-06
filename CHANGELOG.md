@@ -2,6 +2,23 @@
 
 Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-05
+
+### Corrigido
+- O minimapa e o mapa expandido não apareciam: no 26.x o `blit` com `GpuTextureView` recebe os cantos `(x0, y0, x1, y1)` e as UVs na ordem `(u0, u1, v0, v1)`, e o código passava largura/altura.
+- Abrir o mapa com `M` derrubava o jogo (`Can only blur once per frame`): o fundo era desfocado duas vezes.
+- As coordenadas acima do minimapa mostravam o raio no lugar do X.
+- A opção "Girar com a câmera" desligada não parava a rotação do terreno, só da seta.
+- Os pontos cardeais ficavam presos nos cantos; agora seguem a borda na direção real, com o N em vermelho.
+- O sampler agora vem do `SamplerCache` do jogo, em vez de um `GlSampler` criado à mão.
+
+### Alterado
+- O mapa expandido cobre a tela inteira em qualquer zoom; o "raio do mapa" define o zoom inicial.
+- No formato círculo, o canto fora do círculo fica transparente.
+
+### Adicionado
+- `./gradlew runClient -PquickPlay=<mundo>` abre o mundo direto e roda um autoteste que salva capturas do HUD e do mapa em `run/screenshots`.
+
 ## [0.1.0] - 2026-11-14
 
 ### Adicionado
@@ -12,4 +29,5 @@ Todas as mudanças relevantes deste projeto. O formato segue [Keep a Changelog](
 - Tela de configuração (raio, tamanho, rotação, forma, raio do mapa, marcadores, multiplayer), integração opcional com Mod Menu e persistência em `config/minimap.json`.
 - Traduções `pt_br` e `en_us`.
 
+[0.1.1]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Mine-Minecraft-Mods/minimap/releases/tag/v0.1.0

@@ -75,3 +75,10 @@ Para conferir versões mais novas: https://fabricmc.net/develop
 ## Git
 
 - Conventional Commits e versionamento semântico, com tag `vX.Y.Z` e um `CHANGELOG.md` a cada versão.
+
+## Texturas dinâmicas no HUD (26.x)
+
+- Para desenhar uma `DynamicTexture` use `graphics.blit(texture.getTextureView(), sampler, x0, y0, x1, y1, u0, u1, v0, v1)`. Os quatro inteiros são **cantos**, não largura/altura, e as UVs vêm na ordem `u0, u1, v0, v1`. Passar `(x, y, w, h, 0, 0, 1, 1)` gera um quad degenerado e nada aparece, sem erro no log.
+- O sampler vem de `RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)`.
+- Em `Screen.extractRenderState`, não chame `extractBackground`: o `Screen` já faz isso antes, e desfocar duas vezes derruba o jogo com `Can only blur once per frame`.
+- Para testar sem clicar: `runClient` com `--quickPlaySingleplayer <mundo>` (mundo copiado para `run/saves`) e `Screenshot.grab(client, false)` num tick.

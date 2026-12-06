@@ -3,6 +3,7 @@ package dev.luisf.minimap.hud;
 import dev.luisf.minimap.MinimapClient;
 import dev.luisf.minimap.MinimapClient.Marker;
 import dev.luisf.minimap.config.MinimapConfig;
+import dev.luisf.minimap.map.MinimapMath;
 import dev.luisf.minimap.map.MinimapTexture;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,7 @@ public final class MinimapHud {
 	private static final int BACKGROUND = 0x88000000;
 	private static final int BORDER_COLOR = 0xFF101010;
 	private static final int TEXT_COLOR = 0xFFFFFFFF;
+	private static final int NORTH_COLOR = 0xFFFF5555;
 	private static final int SHADOW_COLOR = 0xFF000000;
 	private static final int PLAYER_COLOR = 0xFFFFFFFF;
 	private static final int RESPAWN_COLOR = 0xFFFFD83D;
@@ -61,10 +63,16 @@ public final class MinimapHud {
 			double yaw = camera != null ? camera.getYRot(partialTick) : client.player.getYRot();
 			Vec3 center = camera != null ? camera.getPosition(partialTick) : client.player.position();
 
-			graphics.fill(x, y, right, bottom, BACKGROUND);
+			boolean circle = config.shape == MinimapConfig.Shape.CIRCLE;
+			if (!circle) {
+				graphics.fill(x, y, right, bottom, BACKGROUND);
+			}
 			MinimapTexture miniTexture = MinimapClient.miniTexture();
-			graphics.blit(miniTexture.view(), miniTexture.sampler(), x, y, size, size, 0.0F, 0.0F, 1.0F, 1.0F);
-			drawBorder(graphics, x, y, size);
+			// 26.x blit takes corners (x0, y0, x1, y1) and UVs as (u0, u1, v0, v1).
+			graphics.blit(miniTexture.view(), miniTexture.sampler(), x, y, right, bottom, 0.0F, 1.0F, 0.0F, 1.0F);
+			if (!circle) {
+				drawBorder(graphics, x, y, size);
+			}
 
 			if (config.showCompass) {
 				drawCompass(graphics, client, x, y, size, yaw);
@@ -94,25 +102,22 @@ public final class MinimapHud {
 		drawCardinal(graphics, font, "minimap.compass.w", cardinalOffset(yaw, -1, 0), x, y, half);
 	}
 
-	private static int[] cardinalOffset(double yaw, int dirX, int dirZ) {
-		double radians = Math.toRadians(yaw);
-		double sin = Math.sin(radians);
-		double cos = Math.cos(radians);
-		// Screen position of a world direction: the inverse of MinimapMath#worldOffset.
-		int screenX = (int) Math.round(-cos * dirX - sin * dirZ);
-		int screenY = (int) Math.round(sin * dirX - cos * dirZ);
-		return new int[] {screenX, screenY};
+	/** Screen direction of a world direction, scaled so the larger component is 1 (square edge). */
+	private static double[] cardinalOffset(double yaw, int dirX, int dirZ) {
+		double[] screen = MinimapMath.screenOffset(dirX, dirZ, yaw, MinimapClient.config().rotate);
+		boolean circle = MinimapClient.config().shape == MinimapConfig.Shape.CIRCLE;
+		double norm = circle ? Math.hypot(screen[0], screen[1]) : Math.max(Math.abs(screen[0]), Math.abs(screen[1]));
+		return new double[] {screen[0] / norm, screen[1] / norm};
 	}
 
-	private static void drawCardinal(GuiGraphicsExtractor graphics, Font font, String key, int[] direction,
+	private static void drawCardinal(GuiGraphicsExtractor graphics, Font font, String key, double[] direction,
 			int x, int y, int half) {
 		Component label = Component.translatable(key);
 		int width = font.width(label);
 		int distance = half - font.lineHeight / 2 - 2;
-		int labelX = x + half + direction[0] * distance - width / 2;
-		int labelY = y + half + direction[1] * distance - font.lineHeight / 2;
-		graphics.text(font, label, labelX + 1, labelY + 1, SHADOW_COLOR, false);
-		graphics.text(font, label, labelX, labelY, TEXT_COLOR, true);
+		int labelX = (int) Math.round(x + half + direction[0] * distance) - width / 2;
+		int labelY = (int) Math.round(y + half + direction[1] * distance) - font.lineHeight / 2;
+		graphics.text(font, label, labelX, labelY, key.endsWith(".n") ? NORTH_COLOR : TEXT_COLOR, true);
 	}
 
 	private static void drawPlayerArrow(GuiGraphicsExtractor graphics, int x, int y, int size, double yaw, Vec3 center) {
@@ -205,19 +210,10 @@ public final class MinimapHud {
 
 	/** Pixel offset from the minimap centre, or {@code null} when outside the map. */
 	private static int[] worldToScreen(Vec3 center, Vec3 target, double scale, boolean rotate, double sin, double cos) {
-		double dx = target.x - center.x;
-		double dz = target.z - center.z;
-		double screenX;
-		double screenY;
-		if (rotate) {
-			screenX = -cos * dx - sin * dz;
-			screenY = sin * dx - cos * dz;
-		} else {
-			screenX = dx;
-			screenY = dz;
-		}
-		int px = (int) Math.round(screenX / scale);
-		int py = (int) Math.round(screenY / scale);
+		double[] screen = MinimapMath.screenOffset(target.x - center.x, target.z - center.z,
+				Math.toDegrees(Math.atan2(sin, cos)), rotate);
+		int px = (int) Math.round(screen[0] / scale);
+		int py = (int) Math.round(screen[1] / scale);
 		if (Math.abs(px) > MinimapClient.config().miniSize / 2 || Math.abs(py) > MinimapClient.config().miniSize / 2) {
 			return null;
 		}
@@ -237,7 +233,7 @@ public final class MinimapHud {
 
 	private static void drawCoordinates(GuiGraphicsExtractor graphics, Minecraft client, int x, int y, Vec3 center) {
 		Component text = Component.translatable("minimap.hud.coordinates",
-				MinimapClient.config().miniRadius, (int) Math.floor(center.x), (int) Math.floor(center.z));
+				(int) Math.floor(center.x), (int) Math.floor(center.z), MinimapClient.config().miniRadius);
 		int width = client.font.width(text);
 		int textX = x + (MinimapClient.config().miniSize - width) / 2;
 		int textY = y - client.font.lineHeight - 1;

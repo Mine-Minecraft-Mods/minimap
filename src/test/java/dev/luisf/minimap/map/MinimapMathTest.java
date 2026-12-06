@@ -90,4 +90,24 @@ class MinimapMathTest {
 		assertEquals(0.25, MinimapMath.clampBlocksPerPixel(0.1, 0.25, 32), 1e-9);
 		assertEquals(32.0, MinimapMath.clampBlocksPerPixel(99, 0.25, 32), 1e-9);
 	}
+
+	@Test
+	void screenOffsetIsInverseOfWorldOffset() {
+		for (double yaw : new double[] {0, 37, 90, -135, 180}) {
+			for (boolean rotate : new boolean[] {true, false}) {
+				double[] world = MinimapMath.worldOffset(12.5, -7.0, yaw, rotate);
+				double[] screen = MinimapMath.screenOffset(world[0], world[1], yaw, rotate);
+				assertEquals(12.5, screen[0], 1e-9);
+				assertEquals(-7.0, screen[1], 1e-9);
+			}
+		}
+	}
+
+	@Test
+	void facingDirectionPointsUpWhenRotating() {
+		// Yaw 180 looks north (-Z): north must be straight up on a rotating map.
+		double[] north = MinimapMath.screenOffset(0, -1, 180, true);
+		assertEquals(0.0, north[0], 1e-9);
+		assertEquals(-1.0, north[1], 1e-9);
+	}
 }

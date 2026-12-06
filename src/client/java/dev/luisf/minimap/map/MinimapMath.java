@@ -62,6 +62,20 @@ public final class MinimapMath {
 	}
 
 	/**
+	 * Inverse of {@link #worldOffset}: screen offset (+x right, +y down) of a world offset
+	 * {@code (dx, dz)} from the map centre.
+	 */
+	public static double[] screenOffset(double dx, double dz, double yawDegrees, boolean rotate) {
+		if (!rotate) {
+			return new double[] {dx, dz};
+		}
+		double yaw = Math.toRadians(yawDegrees);
+		double sin = Math.sin(yaw);
+		double cos = Math.cos(yaw);
+		return new double[] {-cos * dx - sin * dz, sin * dx - cos * dz};
+	}
+
+	/**
 	 * Brightness factor from the block height: higher ground is brighter, lower ground is
 	 * darker. {@code seaLevel} keeps the scale stable across dimensions.
 	 */
